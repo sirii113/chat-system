@@ -1,12 +1,20 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ChatService } from './chat.service';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Chat } from './entities/chat.entity';
 
 describe('ChatService', () => {
   let service: ChatService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ChatService],
+      providers: [
+        ChatService,
+        {
+          provide: getRepositoryToken(Chat),
+          useValue: {},
+        },
+      ],
     }).compile();
 
     service = module.get<ChatService>(ChatService);

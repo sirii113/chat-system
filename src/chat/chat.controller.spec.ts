@@ -1,21 +1,25 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { ChatController } from './chat.controller';
 import { ChatService } from './chat.service';
 
-@Controller('chat')
-export class ChatController {
-  constructor(
-    private readonly chatService: ChatService,
-  ) {}
+describe('ChatController', () => {
+  let controller: ChatController;
 
-  @Get()
-  findAll() {
-    return this.chatService.findAll();
-  }
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [ChatController],
+      providers: [
+        {
+          provide: ChatService,
+          useValue: {},
+        },
+      ],
+    }).compile();
 
-  @Post()
-  create(
-    @Body() body: { name: string },
-  ) {
-    return this.chatService.create(body);
-  }
-}
+    controller = module.get<ChatController>(ChatController);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+});
