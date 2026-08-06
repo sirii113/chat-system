@@ -22,9 +22,19 @@ async function bootstrap() {
   // Swagger Configuration
   const config = new DocumentBuilder()
     .setTitle('Chat System API')
-    .setDescription('NestJS Chat System with PostgreSQL, Redis and Socket.IO')
+    .setDescription(
+      'NestJS Chat System with PostgreSQL, Redis and Socket.IO',
+    )
     .setVersion('1.0')
-    .addBearerAuth()
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        in: 'header',
+      },
+      'jwt',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

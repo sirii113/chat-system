@@ -8,6 +8,8 @@ import { Chat } from './entities/chat.entity';
 import { ChatParticipant } from './entities/chat-participant.entity';
 import { User } from '../users/entities/user.entity';
 
+import { AuthModule } from '../auth/auth.module';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -15,8 +17,16 @@ import { User } from '../users/entities/user.entity';
       ChatParticipant,
       User,
     ]),
+
+    AuthModule,
   ],
-  controllers: [ChatController],
-  providers: [ChatService],
+
+  controllers: [
+    ChatController,
+  ],
+
+  providers: [
+    ChatService,
+  ],
 })
 export class ChatModule {}

@@ -1,7 +1,21 @@
-import { Body, Controller, Get, Post,UseGuards, } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+
+import {
+  ApiBearerAuth,
+  ApiTags,
+} from '@nestjs/swagger';
+
 import { ChatService } from './chat.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
+@ApiTags('Chat')
+@ApiBearerAuth('jwt')
 @UseGuards(JwtAuthGuard)
 @Controller('chat')
 export class ChatController {
