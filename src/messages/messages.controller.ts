@@ -1,31 +1,51 @@
 import {
-  Body,
   Controller,
   Get,
   Post,
-  UseGuards,
+  Body,
+  Param,
 } from '@nestjs/common';
 
 import { MessagesService } from './messages.service';
 import { CreateMessageDto } from './dto/create-message.dto/create-message.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard';
+
 
 @Controller('messages')
-@UseGuards(JwtAuthGuard)
 export class MessagesController {
+
   constructor(
     private readonly messagesService: MessagesService,
   ) {}
+
 
   @Get()
   findAll() {
     return this.messagesService.findAll();
   }
 
+
   @Post()
   create(
     @Body() createMessageDto: CreateMessageDto,
   ) {
-    return this.messagesService.create(createMessageDto);
+
+    return this.messagesService.create(
+      createMessageDto,
+      1,
+    );
+
   }
+
+
+  @Get('last/:chatId')
+  getLastMessage(
+    @Param('chatId') chatId: number,
+  ) {
+
+    return this.messagesService.getLastMessage(
+      chatId,
+    );
+
+  }
+
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -14,12 +14,31 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
   ) {}
 
+  // Do not expose password
   findAll() {
-    return this.userRepository.find();
+    return this.userRepository.find({
+      select: {
+        id: true,
+        username: true,
+        email: true,
+      },
+    });
   }
 
 
   async create(createUserDto: CreateUserDto) {
+
+    const existingUser = await this.userRepository.findOne({
+      where: {
+        email: createUserDto.email,
+      },
+    });
+
+    if (existingUser) {
+      throw new ConflictException(
+        'Email already exists',
+      );
+    }
 
     const hashedPassword = await bcrypt.hash(
       createUserDto.password,
@@ -27,17 +46,26 @@ export class UsersService {
     );
 
     const user = this.userRepository.create({
-      ...createUserDto,
+      username: createUserDto.username,
+      email: createUserDto.email,
       password: hashedPassword,
     });
 
-    return this.userRepository.save(user);
+    const savedUser = await this.userRepository.save(user);
+
+    return {
+      id: savedUser.id,
+      username: savedUser.username,
+      email: savedUser.email,
+    };
   }
 
 
   findByEmail(email: string) {
     return this.userRepository.findOne({
-      where: { email },
+      where: {
+        email,
+      },
     });
   }
 

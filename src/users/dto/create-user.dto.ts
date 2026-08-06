@@ -1,12 +1,22 @@
-import { IsEmail, IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateUserDto {
-  @IsString()
+
+  @ApiProperty({
+    example: 'user1',
+  })
   username: string;
 
-  @IsEmail()
+
+  @ApiProperty({
+    example: 'user1@gmail.com',
+  })
   email: string;
 
-  @IsString()
+
+  @ApiProperty({
+    example: '123456',
+  })
   password: string;
+
 }

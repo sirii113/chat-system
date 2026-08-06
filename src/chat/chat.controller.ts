@@ -1,16 +1,9 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
-
+import { Body, Controller, Get, Post,UseGuards, } from '@nestjs/common';
 import { ChatService } from './chat.service';
-import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
-@Controller('chat')
 @UseGuards(JwtAuthGuard)
+@Controller('chat')
 export class ChatController {
   constructor(
     private readonly chatService: ChatService,
@@ -23,7 +16,12 @@ export class ChatController {
 
   @Post()
   create(
-    @Body() body: { name: string },
+    @Body()
+    body: {
+      name: string;
+      user1Id: number;
+      user2Id: number;
+    },
   ) {
     return this.chatService.create(body);
   }
