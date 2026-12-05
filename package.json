@@ -33,6 +33,7 @@
     "@nestjs/websockets": "^11.1.28",
     "@socket.io/redis-adapter": "^8.3.0",
     "bcrypt": "^6.0.0",
+    "better-sqlite3": "^11.10.0",
     "cache-manager": "^7.2.9",
     "cache-manager-redis-store": "^3.0.1",
     "class-transformer": "^0.5.1",

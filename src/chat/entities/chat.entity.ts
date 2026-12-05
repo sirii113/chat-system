@@ -17,6 +17,12 @@ export class Chat {
   @Column()
   name: string;
 
+  @Column({ default: false })
+  isGroup: boolean;
+
+  @Column({ nullable: true, default: '' })
+  avatar?: string;
+
   @OneToMany(
     () => Message,
     message => message.chat,

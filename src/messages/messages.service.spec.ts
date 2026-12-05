@@ -17,6 +17,10 @@ describe('MessagesService', () => {
     create: jest.fn(),
     save: jest.fn(),
     find: jest.fn(),
+    findOne: jest.fn().mockResolvedValue({
+      id: 1,
+      content: 'Hello',
+    }),
   };
 
 
@@ -25,8 +29,15 @@ describe('MessagesService', () => {
   };
 
 
+  const participantQueryBuilder = {
+    where: jest.fn().mockReturnThis(),
+    andWhere: jest.fn().mockReturnThis(),
+    getOne: jest.fn(),
+  };
+
   const participantRepo = {
-    findOne: jest.fn(),
+    findOne: participantQueryBuilder.getOne,
+    createQueryBuilder: jest.fn(() => participantQueryBuilder),
   };
 
 

@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { Chat } from './entities/chat.entity';
 import { ChatParticipant } from './entities/chat-participant.entity';
@@ -11,73 +11,80 @@ export class ChatService {
   constructor(
     @InjectRepository(Chat)
     private readonly chatRepository: Repository<Chat>,
-
     @InjectRepository(ChatParticipant)
     private readonly participantRepository: Repository<ChatParticipant>,
-
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
 
-  async findAll() {
-    return this.chatRepository.find();
+  async findAll(userId?: number) {
+    const chats = await this.chatRepository.find({
+      relations: ['participants', 'participants.user'],
+      order: { id: 'DESC' },
+    });
+
+    const sanitized = chats.map((chat) => ({
+      id: chat.id,
+      name: chat.name,
+      isGroup: Boolean(chat.isGroup),
+      avatar: chat.avatar || '',
+      participants: (chat.participants || []).map((p) => ({
+        id: p.id,
+        user: p.user
+          ? {
+              id: p.user.id,
+              username: p.user.username,
+              email: p.user.email,
+              avatar: p.user.avatar || '',
+              bio: p.user.bio || '',
+            }
+          : null,
+      })),
+    }));
+
+    if (userId) {
+      return sanitized.filter((c) =>
+        c.participants.some((p) => p.user?.id === userId),
+      );
+    }
+    return sanitized;
   }
 
   async create(body: {
     name: string;
-    user1Id: number;
-    user2Id: number;
+    user1Id?: number;
+    user2Id?: number;
+    participantIds?: number[];
+    isGroup?: boolean;
+    avatar?: string;
   }) {
+    const rawIds =
+      Array.isArray(body.participantIds) && body.participantIds.length > 0
+        ? body.participantIds
+        : [body.user1Id, body.user2Id].filter((id): id is number => typeof id === 'number');
 
-    // Check which database NestJS is connected to
-    const dbCheck = await this.chatRepository.query(
-      `SELECT current_database(), current_user, version()`
-    );
-
-    console.log('DATABASE CONNECTED:', dbCheck);
-
-
-    const user1 = await this.userRepository.findOne({
-      where: { id: body.user1Id },
-    });
-
-    const user2 = await this.userRepository.findOne({
-      where: { id: body.user2Id },
-    });
-
-
-    if (!user1 || !user2) {
-      throw new Error('User not found');
+    const uniqueIds = [...new Set(rawIds)];
+    if (uniqueIds.length < 2) {
+      throw new BadRequestException('At least 2 participants are required');
     }
 
+    const users = await this.userRepository.findBy({ id: In(uniqueIds) });
+    if (users.length !== uniqueIds.length) {
+      throw new NotFoundException('One or more participant users not found');
+    }
 
-    // Create chat
     const chat = this.chatRepository.create({
       name: body.name,
+      isGroup: body.isGroup ?? uniqueIds.length > 2,
+      avatar: body.avatar || '',
     });
 
     const savedChat = await this.chatRepository.save(chat);
 
-
-    // Add participants
-    const participant1 = this.participantRepository.create({
-      chat: savedChat,
-      user: user1,
-    });
-
-    const participant2 = this.participantRepository.create({
-      chat: savedChat,
-      user: user2,
-    });
-
-
-    await this.participantRepository.save(participant1);
-    await this.participantRepository.save(participant2);
-
-
-    console.log('CHAT CREATED:', savedChat);
-    console.log('PARTICIPANTS SAVED');
-
+    const participants = users.map((user) =>
+      this.participantRepository.create({ chat: savedChat, user }),
+    );
+    await this.participantRepository.save(participants);
 
     return savedChat;
   }

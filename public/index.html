@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseChat — Connect. Communicate. Collaborate.</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- ==================== 1. FULL-SCREEN LANDING PAGE ==================== -->
+  <div id="view-landing" class="animated-bg">
+    <header class="landing-nav">
+      <div class="brand-logo">
+        <div class="brand-icon" aria-hidden="true">💬</div>
+        <span>PulseChat</span>
+      </div>
+      <div style="display:flex; gap:0.65rem; align-items:center;">
+        <button type="button" class="btn btn-ghost btn-sm" id="theme-toggle-landing" aria-label="Toggle theme">🌙 Theme</button>
+        <button type="button" class="btn btn-primary btn-sm" data-action="go-auth">Get Started</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="hero-pill">⚡ Real-Time NestJS + Socket.IO Platform</div>
+        <h1>Connect. Communicate. Collaborate.</h1>
+        <p>A modern, secure real-time messaging workspace for instant 1-on-1 conversations, group collaboration, live presence tracking, and persistent history.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-action="go-auth">Get Started →</button>
+          <a href="#features" class="btn btn-secondary">Explore Features</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="float-bubble in"><strong>Alex:</strong> Hey team! Just pushed the real-time Socket.IO update 🚀</div>
+        <div class="float-bubble out"><strong>You:</strong> Awesome! Typing indicators and JWT auth are live now.</div>
+        <div class="float-bubble in"><strong>Design:</strong> Love the new Midnight Navy glassmorphism UI ✨</div>
+      </div>
+    </section>
+
+    <section id="features" class="features-section">
+      <h2 style="text-align:center; font-size:2rem; margin:0;">Built for Modern Teams</h2>
+      <p style="text-align:center; color:var(--text-muted); max-width:600px; margin:0.5rem auto 0;">Everything you need for fast, reliable, and secure communication.</p>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Real-Time Messaging</h3>
+          <p style="color:var(--text-muted);">Instant message delivery, live typing indicators, and online presence powered by Socket.IO &amp; Redis.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">🔐</div>
+          <h3>Secure Communication</h3>
+          <p style="color:var(--text-muted);">JWT Bearer authentication, bcrypt password hashing, and participant-verified chat rooms.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">👥</div>
+          <h3>Group Conversations</h3>
+          <p style="color:var(--text-muted);">Create multi-member group channels, manage participants, and collaborate in one place.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">📎</div>
+          <h3>File &amp; Media Sharing</h3>
+          <p style="color:var(--text-muted);">Attach documents, star important messages, and inspect shared files in a collapsible panel.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <span>© 2026 PulseChat — Built on NestJS, TypeORM &amp; Socket.IO</span>
+      <a href="/api" target="_blank" rel="noopener" style="color:var(--electric); text-decoration:none;">Swagger API Docs ↗</a>
+    </footer>
+  </div>
+
+  <!-- ==================== 2. SINGLE-SCREEN AUTHENTICATION ==================== -->
+  <div id="view-auth" class="auth-screen animated-bg hidden">
+    <div class="auth-brand-panel">
+      <div class="brand-logo">
+        <div class="brand-icon">💬</div>
+        <span>PulseChat</span>
+      </div>
+      <div>
+        <h2 style="font-size:2.2rem; line-height:1.2; margin-bottom:1rem;">Welcome back to your workspace.</h2>
+        <p style="color:var(--text-muted); max-width:420px;">Sign in, create a new account, or reset your password seamlessly in one unified screen.</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" style="align-self:flex-start;" id="back-to-landing">← Back to Home</button>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card fade-in">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication options">
+          <button type="button" class="auth-tab" role="tab" data-auth-tab="signin" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" role="tab" data-auth-tab="register" aria-selected="false">Create Account</button>
+          <button type="button" class="auth-tab" role="tab" data-auth-tab="forgot" aria-selected="false">Forgot Password</button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="form-signin" class="fade-in">
+          <div class="field">
+            <label for="si-email">Email address</label>
+            <div class="input-wrap"><input type="email" id="si-email" autocomplete="email" required placeholder="you@example.com"></div>
+          </div>
+          <div class="field">
+            <label for="si-password">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="si-password" autocomplete="current-password" minlength="6" required placeholder="••••••••">
+              <button type="button" class="toggle-pw" data-toggle-pw="si-password">Show</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; font-size:0.86rem;">
+            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+              <input type="checkbox" id="si-remember" checked> Remember me
+            </label>
+            <button type="button" class="btn-ghost btn-sm" data-switch-auth="forgot">Forgot password?</button>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+          <p style="text-align:center; font-size:0.86rem; color:var(--text-muted); margin-top:1rem;">
+            New here? <button type="button" class="btn-ghost btn-sm" data-switch-auth="register">Create an account</button>
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="hidden fade-in">
+          <div class="field">
+            <label for="reg-username">Full Name / Username</label>
+            <div class="input-wrap"><input type="text" id="reg-username" autocomplete="username" minlength="2" required placeholder="e.g., Siri"></div>
+          </div>
+          <div class="field">
+            <label for="reg-email">Email address</label>
+            <div class="input-wrap"><input type="email" id="reg-email" autocomplete="email" required placeholder="siri@example.com"></div>
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="reg-password" autocomplete="new-password" minlength="6" required placeholder="Minimum 6 characters">
+              <button type="button" class="toggle-pw" data-toggle-pw="reg-password">Show</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm Password</label>
+            <div class="input-wrap"><input type="password" id="reg-confirm" autocomplete="new-password" minlength="6" required placeholder="Re-enter password"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+          <p style="text-align:center; font-size:0.86rem; color:var(--text-muted); margin-top:1rem;">
+            Already have an account? <button type="button" class="btn-ghost btn-sm" data-switch-auth="signin">Sign In</button>
+          </p>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <form id="form-forgot" class="hidden fade-in">
+          <div class="field">
+            <label for="fp-email">Account Email address</label>
+            <div class="input-wrap"><input type="email" id="fp-email" autocomplete="email" required placeholder="Enter your registered email"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Send Reset Link / Token</button>
+          <div id="fp-reset-box" class="hidden" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+            <div class="field">
+              <label for="fp-token">Reset Token</label>
+              <div class="input-wrap"><input type="text" id="fp-token" readonly></div>
+            </div>
+            <div class="field">
+              <label for="fp-new-pw">New Password</label>
+              <div class="input-wrap"><input type="password" id="fp-new-pw" minlength="6" placeholder="Minimum 6 characters"></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="fp-confirm-reset" style="width:100%;">Reset Password</button>
+          </div>
+          <p style="text-align:center; font-size:0.86rem; color:var(--text-muted); margin-top:1rem;">
+            <button type="button" class="btn-ghost btn-sm" data-switch-auth="signin">← Return to Sign In</button>
+          </p>
+        </form>
+
+        <div id="auth-feedback" style="margin-top:0.75rem; font-size:0.88rem; color:var(--electric);" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. MAIN APPLICATION DASHBOARD ==================== -->
+  <div id="view-app" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-logo" style="padding:0.25rem 0.5rem;">
+        <div class="brand-icon">💬</div>
+        <span>PulseChat</span>
+      </div>
+
+      <ul class="nav-list" role="navigation" aria-label="Main navigation">
+        <li><button type="button" class="nav-btn" data-nav="dashboard" aria-current="page">🏠 <span>Dashboard</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="messages">💬 <span>Messages</span> <span class="nav-badge hidden" id="badge-messages">0</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="contacts">👥 <span>Contacts</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="groups">🌐 <span>Groups</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="notifications">🔔 <span>Notifications</span> <span class="nav-badge hidden" id="badge-notif">0</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="starred">⭐ <span>Starred Messages</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="archived">🗄️ <span>Archived Chats</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="profile">👤 <span>Profile</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="settings">⚙️ <span>Settings</span></button></li>
+        <li><button type="button" class="nav-btn" data-nav="support">❓ <span>Help &amp; Support</span></button></li>
+      </ul>
+
+      <button type="button" class="nav-btn" id="btn-logout" style="color:#f87171;">🚪 <span>Logout</span></button>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <button type="button" class="btn btn-secondary btn-sm mobile-menu-btn" id="mobile-menu-btn">☰</button>
+          <h2 id="page-title" style="margin:0; font-size:1.15rem;">Dashboard</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle-app">🌙 Theme</button>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <div class="avatar" id="topbar-avatar" style="width:34px; height:34px; font-size:0.85rem;">U<span class="status-dot online"></span></div>
+            <span id="topbar-username" style="font-weight:600; font-size:0.9rem;">User</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace-body" id="workspace-body"></main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
