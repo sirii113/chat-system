@@ -27,6 +27,12 @@ export class Message {
   @Column({ default: false })
   isEdited!: boolean;
 
+  @Column({ default: false })
+  isPinned!: boolean;
+
+  @Column({ type: 'text', nullable: true, default: '{}' })
+  reactions?: string;
+
   @Column({ nullable: true })
   replyToId?: number;
 

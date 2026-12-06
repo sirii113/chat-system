@@ -18,6 +18,21 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // Brute-force protection on auth endpoints
+  const authHits = new Map<string, number[]>();
+  app.use(['/auth/login', '/auth/forgot-password'], (req: any, res: any, next: any) => {
+    if (req.method !== 'POST') return next();
+    const key = req.ip || 'local';
+    const now = Date.now();
+    const recent = (authHits.get(key) || []).filter((t) => now - t < 60_000);
+    if (recent.length >= 25) {
+      return res.status(429).json({ message: 'Too many authentication attempts. Try again shortly.' });
+    }
+    recent.push(now);
+    authHits.set(key, recent);
+    next();
+  });
+
   // Global Validation
   app.useGlobalPipes(
     new ValidationPipe({

@@ -79,7 +79,12 @@ export class SocketGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('join-chat')
-  handleJoin(@MessageBody() chatId: number, @ConnectedSocket() client: Socket) {
+  async handleJoin(@MessageBody() chatId: number, @ConnectedSocket() client: any) {
+    const userId = this.getAuthUserId(client);
+    const allowed = await this.messagesService.isParticipant(Number(chatId), userId);
+    if (!allowed) {
+      throw new UnauthorizedException('Not authorized to join this chat room');
+    }
     client.join(`chat-${chatId}`);
     return { success: true, chatId };
   }

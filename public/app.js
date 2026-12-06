@@ -457,18 +457,31 @@ function renderMessagesPanel() {
         } else if (m.attachmentName) {
           attachHtml = `<div style="margin-bottom:0.35rem; font-size:0.82rem; padding:0.35rem 0.55rem; background:rgba(0,0,0,0.2); border-radius:0.45rem;">📄 ${m.attachmentData ? `<a href="${m.attachmentData}" download="${esc(m.attachmentName)}" style="color:inherit;">${esc(m.attachmentName)}</a>` : esc(m.attachmentName)}</div>`;
         }
+        let reactHtml = '';
+        try {
+          const rMap = JSON.parse(m.reactions || '{}');
+          const entries = Object.entries(rMap).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
+          if (entries.length) {
+            reactHtml = `<div style="display:flex; gap:0.25rem; margin-top:0.2rem;">${entries.map(([em, arr]) => `<span style="font-size:0.75rem; background:var(--surface-hover); border:1px solid var(--border); padding:0.05rem 0.4rem; border-radius:999px;">${em} ${arr.length}</span>`).join('')}</div>`;
+          }
+        } catch {}
         return `${sep}<div class="bubble-row ${isMe ? 'me' : 'them'}">
           <div class="bubble">${!isMe && chat.isGroup ? `<div style="font-size:0.75rem; font-weight:700; color:var(--electric); margin-bottom:0.2rem;">${esc(m.sender?.username || 'Member')}</div>` : ''}${quoteHtml}${attachHtml}${esc(m.content)}</div>
+          ${reactHtml}
           <div class="bubble-meta">
             <span>${esc(tStr)}</span>
             ${m.isEdited ? '<span>(edited)</span>' : ''}
+            ${m.isPinned ? '<span>📌</span>' : ''}
             ${isMe ? `<span class="read-tick ${m.isRead ? 'read' : ''}">${m.isRead ? '✓✓' : '✓'}</span>` : ''}
             <span>${m.isStarred ? '⭐' : ''}</span>
           </div>
           <div class="bubble-actions">
+            <button type="button" class="bubble-act-btn" data-react-msg="${m.id}" data-react-emoji="👍">👍</button>
+            <button type="button" class="bubble-act-btn" data-react-msg="${m.id}" data-react-emoji="❤️">❤️</button>
             <button type="button" class="bubble-act-btn" data-reply-msg="${m.id}">Reply</button>
             <button type="button" class="bubble-act-btn" data-copy-msg="${m.id}">Copy</button>
             <button type="button" class="bubble-act-btn" data-star-msg="${m.id}">${m.isStarred ? 'Unstar' : 'Star'}</button>
+            <button type="button" class="bubble-act-btn" data-pin-msg="${m.id}">${m.isPinned ? 'Unpin' : 'Pin'}</button>
             ${isMe ? `<button type="button" class="bubble-act-btn" data-edit-msg="${m.id}">Edit</button><button type="button" class="bubble-act-btn" data-del-msg="${m.id}">Delete</button>` : ''}
           </div>
         </div>`;
@@ -486,7 +499,7 @@ function renderMessagesPanel() {
       <form class="composer" id="composer-form">
         <button type="button" class="btn btn-secondary btn-sm" id="emoji-btn" title="Emoji">😊</button>
         <label class="btn btn-secondary btn-sm" title="Attach image or document" style="margin:0;">📎<input type="file" id="attach-input" class="hidden" accept="image/*,.pdf,.doc,.docx,.txt"></label>
-        <textarea id="msg-input" rows="1" placeholder="Type a message... (Enter to send, Shift+Enter for new line)">${esc(state.editingMsg ? state.editingMsg.content : '')}</textarea>
+        <textarea id="msg-input" rows="1" placeholder="Type a message...">${esc(state.editingMsg ? state.editingMsg.content : '')}</textarea>
         <button type="submit" class="btn btn-primary btn-sm">${state.editingMsg ? 'Save' : 'Send'}</button>
       </form>
     </div>
@@ -533,9 +546,7 @@ function renderMessagesPanel() {
 
   $('#btn-toggle-right')?.addEventListener('click', () => {
     state.rightPanelOpen = !state.rightPanelOpen;
-    $('#chat-layout').classList.toggle('right-collapsed', !state.rightPanelOpen);
-    right?.classList.toggle('hidden', !state.rightPanelOpen);
-    renderMessagesPanel();
+    renderMessagesView($('#workspace-body'));
   });
 
   $('#btn-pin-chat')?.addEventListener('click', () => {
@@ -617,6 +628,24 @@ function renderMessagesPanel() {
       const updated = await api(`/messages/${btn.dataset.starMsg}/star`, 'PATCH');
       const m = allChatMsgs.find((x) => x.id === Number(btn.dataset.starMsg));
       if (m && updated) m.isStarred = updated.isStarred;
+      renderMessagesPanel();
+    } catch (err) { toast(err.message); }
+  }));
+
+  $$('[data-pin-msg]').forEach((btn) => btn.addEventListener('click', async () => {
+    try {
+      const updated = await api(`/messages/${btn.dataset.pinMsg}/pin`, 'PATCH');
+      const m = allChatMsgs.find((x) => x.id === Number(btn.dataset.pinMsg));
+      if (m && updated) m.isPinned = updated.isPinned;
+      renderMessagesPanel();
+    } catch (err) { toast(err.message); }
+  }));
+
+  $$('[data-react-msg]').forEach((btn) => btn.addEventListener('click', async () => {
+    try {
+      const updated = await api(`/messages/${btn.dataset.reactMsg}/react`, 'PATCH', { emoji: btn.dataset.reactEmoji });
+      const m = allChatMsgs.find((x) => x.id === Number(btn.dataset.reactMsg));
+      if (m && updated) m.reactions = updated.reactions;
       renderMessagesPanel();
     } catch (err) { toast(err.message); }
   }));

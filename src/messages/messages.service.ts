@@ -307,6 +307,38 @@ export class MessagesService {
     return { chatId, updated: toUpdate.length };
   }
 
+  async isParticipant(chatId: number, userId: number): Promise<boolean> {
+    const participant = await this.participantRepository
+      .createQueryBuilder('participant')
+      .where('participant.chatId = :chatId', { chatId })
+      .andWhere('participant.userId = :userId', { userId })
+      .getOne();
+    return Boolean(participant);
+  }
+
+  async togglePin(messageId: number, userId: number) {
+    const message = await this.messageRepository.findOne({ where: { id: messageId }, relations: ['chat'] });
+    if (!message) throw new BadRequestException('Message not found');
+    const allowed = await this.isParticipant(message.chat.id, userId);
+    if (!allowed) throw new ForbiddenException('Not authorized');
+    message.isPinned = !message.isPinned;
+    return this.messageRepository.save(message);
+  }
+
+  async reactToMessage(messageId: number, userId: number, emoji: string) {
+    const message = await this.messageRepository.findOne({ where: { id: messageId }, relations: ['chat'] });
+    if (!message) throw new BadRequestException('Message not found');
+    const allowed = await this.isParticipant(message.chat.id, userId);
+    if (!allowed) throw new ForbiddenException('Not authorized');
+    let map: Record<string, number[]> = {};
+    try { map = JSON.parse(message.reactions || '{}'); } catch { map = {}; }
+    const list = new Set<number>(Array.isArray(map[emoji]) ? map[emoji] : []);
+    if (list.has(userId)) list.delete(userId); else list.add(userId);
+    if (list.size === 0) delete map[emoji]; else map[emoji] = Array.from(list);
+    message.reactions = JSON.stringify(map);
+    return this.messageRepository.save(message);
+  }
+
   async getLastMessage(
     chatId: number,
   ) {

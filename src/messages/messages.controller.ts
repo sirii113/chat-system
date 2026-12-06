@@ -44,6 +44,20 @@ export class MessagesController {
     return this.messagesService.toggleStar(Number(id));
   }
 
+  @Patch(':id/pin')
+  togglePin(@Param('id') id: string, @Request() req: any) {
+    return this.messagesService.togglePin(Number(id), req.user.id);
+  }
+
+  @Patch(':id/react')
+  react(
+    @Param('id') id: string,
+    @Body() body: { emoji: string },
+    @Request() req: any,
+  ) {
+    return this.messagesService.reactToMessage(Number(id), req.user.id, body.emoji);
+  }
+
   @Patch(':id')
   update(
     @Param('id') id: string,
